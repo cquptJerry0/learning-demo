@@ -410,6 +410,7 @@ test_cases       1 ─── N run_items
 
 - 用 REST 管理 Prompt 模板和测试用例
 - 用 tRPC 表达“发起实验”和“取实验汇总”
+- 用 qiankun 把“资源管理”和“实验执行”拆成两个前端边界
 - 用数据库保存实验结果
 
 ## 6. 案例篇：这个 Prompt Harness Lite 在做什么
@@ -635,6 +636,33 @@ test_cases       1 ─── N run_items
 
 这个判断能力，比记接口语法更重要。
 
+### 9.4 为什么这里又加了一层 qiankun
+
+严格来说，要讲 REST、tRPC 和数据库，不一定非得上微前端。
+
+这里加 `qiankun`，不是为了把项目做复杂，而是为了把前端边界讲得更直观。
+
+现在前端被拆成了 3 层：
+
+- `web`
+  作为 shell，只负责导航、容器和注册微应用
+
+- `apps/prompt-center`
+  只负责 Prompt 模板和测试用例管理，主要走 REST
+
+- `apps/run-center`
+  只负责发起 run、查看 run summary、查看 run items，主要走 tRPC，加上一部分 REST 查询
+
+这样拆的好处是：
+
+- 同一个后端能力，可以被不同前端边界消费
+- “资源管理”和“实验执行”不会在一个页面里全搅在一起
+- 初学者能更清楚看见“按业务边界拆分”到底是什么意思
+
+但要注意，这里只是前端拆分，不是微服务拆分。
+
+后端仍然是一套 `server`，数据库也还是同一个 SQLite。
+
 ## 10. 案例篇：为什么要有 Mock Provider 和 Mock Scorer
 
 ### 10.1 为什么不直接接真实大模型
@@ -694,6 +722,21 @@ test_cases       1 ─── N run_items
 .
 ├── README.md
 ├── AGENTS.md
+├── apps
+│   ├── prompt-center
+│   │   ├── src
+│   │   │   ├── App.tsx
+│   │   │   ├── microApp.tsx
+│   │   │   ├── lib
+│   │   │   └── styles.css
+│   │   └── package.json
+│   └── run-center
+│       ├── src
+│       │   ├── App.tsx
+│       │   ├── microApp.tsx
+│       │   ├── lib
+│       │   └── styles.css
+│       └── package.json
 ├── package.json
 ├── pnpm-workspace.yaml
 ├── server
@@ -714,8 +757,8 @@ test_cases       1 ─── N run_items
 │   └── package.json
 └── web
     ├── src
-    │   ├── lib
     │   ├── App.tsx
+    │   ├── microApps.ts
     │   ├── styles.css
     │   └── main.tsx
     └── package.json
@@ -740,8 +783,14 @@ test_cases       1 ─── N run_items
 5. [router.ts](./server/src/trpc/router.ts)
 看 tRPC 是怎么接进来的
 
-6. [App.tsx](./web/src/App.tsx)
-看前端如何分别调用 REST 和 tRPC
+6. [microApps.ts](./web/src/microApps.ts)
+看 shell 是怎么注册 qiankun 微应用的
+
+7. [App.tsx](./apps/prompt-center/src/App.tsx)
+看资源管理页面是怎么通过 REST 读写 Prompt 和测试用例的
+
+8. [App.tsx](./apps/run-center/src/App.tsx)
+看实验执行页面是怎么通过 tRPC 发起 run、再通过 REST 读取 run 明细的
 
 ## 12. 实操篇：把这个项目跑起来
 
@@ -785,10 +834,17 @@ corepack pnpm dev
 
 默认地址：
 
-- Web: `http://localhost:5173`
+- Shell: `http://localhost:5173`
 - Server: `http://localhost:3001`
 - REST 健康检查: `http://localhost:3001/api/health`
 - tRPC 入口: `http://localhost:3001/trpc`
+- Prompt Center 资源入口: `http://localhost:7101/prompt-center.js`
+- Run Center 资源入口: `http://localhost:7102/run-center.js`
+
+补充说明：
+
+- `7101` 和 `7102` 主要是给 qiankun 加载子应用资源用的
+- 你平时直接打开的是 shell，也就是 `5173`
 
 ### 12.5 验证命令
 
@@ -900,7 +956,7 @@ corepack pnpm build
 5. RESTful API
 6. tRPC 的核心 procedure
 7. Mock provider 和 mock scorer
-8. React 页面
-9. 测试、构建和一次视觉 smoke E2E
+8. qiankun shell 和两个微前端
+9. 测试、构建和一次 Midscene.js 视觉 smoke 验收
 
 所以它现在可以被当成一个完整的学习样例来使用。

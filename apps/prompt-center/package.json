@@ -1,0 +1,22 @@
+{
+  "name": "prompt-harness-lite-prompt-center",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite build && concurrently -k -n build,serve \"vite build --watch\" \"vite preview --host 0.0.0.0 --port 7101 --strictPort\"",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 7101 --strictPort"
+  },
+  "dependencies": {
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.9"
+  }
+}

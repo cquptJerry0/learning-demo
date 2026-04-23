@@ -1,5 +1,5 @@
 {
-  "name": "prompt-harness-lite-web",
+  "name": "prompt-harness-lite-shell",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@trpc/client": "^11.16.0",
+    "qiankun": "^2.10.16",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },

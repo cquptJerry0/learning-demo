@@ -1,10 +1,9 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3001";
-
 export async function fetchJson<T>(
+  baseUrl: string,
   path: string,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${baseUrl}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -21,5 +20,3 @@ export async function fetchJson<T>(
 
   return (await response.json()) as T;
 }
-
-export { API_BASE_URL };

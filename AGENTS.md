@@ -47,6 +47,7 @@
 - SQLite
 - React
 - Vite
+- qiankun
 
 如果运行命令涉及 Node 版本，优先使用：
 
@@ -58,6 +59,7 @@ source ~/.nvm/nvm.sh && nvm use 25 >/dev/null && <command>
 
 - 优先保证可读性，不要炫技
 - REST 和 tRPC 必须共用同一层 service 逻辑
+- 微前端拆分优先按业务边界，不按组件颗粒度乱拆
 - 先做主链路，再做扩展功能
 - 先用 mock provider，再考虑真实 provider
 - 注释只写必要说明，不写废话
